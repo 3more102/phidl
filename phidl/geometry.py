@@ -2565,12 +2565,15 @@ def geometry_to_ports(device, layer=0):
     Does not mutate the device in the argument. Returns a new one lacking all
     port geometry (incl. labels)
     """
+    # Match the complete layer/datatype pair, as add_label() and
+    # remove_layers() do, rather than only the layer number.
+    layer = _parse_layer(layer)
     temp_device = deepcopy(device)
     all_cells = list(temp_device.get_dependencies(recursive=True))
     all_cells.append(temp_device)
     for subcell in all_cells:  # Walk through cells
         for lab in subcell.labels:
-            if lab.layer == layer:
+            if (lab.layer, lab.texttype) == layer:
                 the_port = _convert_geometry_to_port(lab)
                 subcell.add_port(name=the_port.name, port=the_port)
     temp_device.remove_layers(layers=[layer], include_labels=True)

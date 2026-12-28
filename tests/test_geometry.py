@@ -193,6 +193,42 @@ def test_port_geometry():
         assert np.all(end_D.ports[pnam].midpoint == port.midpoint)
 
 
+@pytest.mark.parametrize("record_layer", [21, (21, 5), [21, 5]])
+def test_port_geometry_full_layer_spec(record_layer):
+    # Same GDS layer number, different datatypes are independent.
+    dtype = 0 if isinstance(record_layer, int) else record_layer[1]
+    other_layer = (21, 7 if dtype != 7 else 8)
+    child = pg.compass(layer=1)
+    child.add_label("plain annotation", position=(1, 2), layer=other_layer)
+    child.add_polygon([(0, 0), (1, 0), (0, 1)], layer=other_layer)
+    top = Device("parent")
+    top.add_ref(child).move((4, 5))
+    top.add_port("TOP", midpoint=(2, 3), width=2, orientation=180)
+    encoded = pg.ports_to_geometry(top, layer=record_layer)
+    restored = pg.geometry_to_ports(encoded, layer=record_layer)
+
+    # Decode root and referenced-cell port records, keeping unrelated labels
+    # and polygons on the sibling datatype. Neither input is modified.
+    assert set(restored.ports) == {"TOP"}
+    assert len(encoded.ports) == 0
+    restored_child = restored.references[0].parent
+    encoded_child = encoded.references[0].parent
+    assert len(encoded_child.ports) == 0
+    assert set(restored_child.ports) == set(child.ports)
+    for source, result in [(top, restored), (child, restored_child)]:
+        for port_name, original in source.ports.items():
+            port = result.ports[port_name]
+            np.testing.assert_allclose(port.midpoint, original.midpoint)
+            assert port.width == original.width
+            assert port.orientation == original.orientation
+    assert [(x.text, x.layer, x.texttype) for x in restored_child.labels] == [
+        ("plain annotation", *other_layer)
+    ]
+    assert restored.hash_geometry() == top.hash_geometry()
+    assert set(restored_child.get_polygons(by_spec=True)) == {(1, 0), other_layer}
+    assert len(child.ports) == 4
+
+
 def test_text():
     valid_chars = "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~µ"  # noqa: E501
     D = pg.text(text=valid_chars, size=77, justify="left", layer=0)
