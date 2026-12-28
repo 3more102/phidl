@@ -65,6 +65,7 @@ _quickplot_options = dict(
     blocking=False,
     zoom_factor=1.4,
     interactive_zoom=None,
+    show_polygon_edges=True,
 )
 
 
@@ -136,6 +137,7 @@ def set_quickplot_options(
     blocking=None,
     zoom_factor=None,
     interactive_zoom=None,
+    show_polygon_edges=None,
 ):
     """Sets plotting options for quickplot()
 
@@ -158,6 +160,9 @@ def set_quickplot_options(
         mousewheel/trackpad
     interactive_zoom : bool
         Enables/disables the ability to use mousewheel/trackpad to zoom
+    show_polygon_edges : bool
+        If False, draw the filled polygon layers without black borders.
+        The default is True. Port markers and paths are unaffected.
     """
     if show_ports is not None:
         _quickplot_options["show_ports"] = show_ports
@@ -173,6 +178,8 @@ def set_quickplot_options(
         _quickplot_options["zoom_factor"] = zoom_factor
     if interactive_zoom is not None:
         _quickplot_options["interactive_zoom"] = interactive_zoom
+    if show_polygon_edges is not None:
+        _quickplot_options["show_polygon_edges"] = show_polygon_edges
 
 
 def quickplot(items):  # noqa: C901
@@ -208,6 +215,7 @@ def quickplot(items):  # noqa: C901
     label_aliases = _quickplot_options["label_aliases"]
     new_window = _quickplot_options["new_window"]
     blocking = _quickplot_options["blocking"]
+    polygon_edgecolor = "k" if _quickplot_options["show_polygon_edges"] else "none"
 
     if not matplotlib_imported:
         raise ImportError(
@@ -245,7 +253,7 @@ def quickplot(items):  # noqa: C901
                     polygons,
                     ax,
                     facecolor=layerprop["color"],
-                    edgecolor="k",
+                    edgecolor=polygon_edgecolor,
                     alpha=layerprop["alpha"],
                 )
                 bbox = _update_bbox(bbox, new_bbox)
@@ -288,7 +296,7 @@ def quickplot(items):  # noqa: C901
                 polygons,
                 ax,
                 facecolor=layerprop["color"],
-                edgecolor="k",
+                edgecolor=polygon_edgecolor,
                 alpha=layerprop["alpha"],
             )
             bbox = _update_bbox(bbox, new_bbox)
