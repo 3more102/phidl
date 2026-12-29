@@ -1596,6 +1596,9 @@ class Device(gdspy.Cell, _GeometryHelper):
     def remove_layers(self, layers=(), include_labels=True, invert_selection=False):
         """Removes layers from a Device.
 
+        If a multi-layer path has only some tracks retained, its remaining
+        tracks are converted to polygons on their original layers.
+
         Parameters
         ----------
         layers : int, array-like[2], or set
@@ -1626,11 +1629,25 @@ class Device(gdspy.Cell, _GeometryHelper):
 
             paths = []
             for path in D.paths:
-                for layer in zip(path.layers, path.datatypes):
-                    if layer not in layers:
-                        paths.append(path)
+                keep = [
+                    ((spec in layers) == invert_selection)
+                    for spec in zip(path.layers, path.datatypes)
+                ]
+                if all(keep):
+                    # Preserve an entirely retained path (once per path).
+                    paths.append(path)
+                elif any(keep):
+                    # A path can have tracks on several layers. If only some
+                    # tracks survive, preserve their polygonal geometry and
+                    # properties without keeping tracks on removed layers.
+                    for spec, polygons in path.get_polygons(by_spec=True).items():
+                        if (spec in layers) == invert_selection:
+                            for points in polygons:
+                                polygon = D.add_polygon(points, layer=spec)
+                                polygon.properties = dict(path.properties)
 
             D.paths = paths
+            D._bb_valid = False
 
             if include_labels:
                 new_labels = []
