@@ -1728,7 +1728,8 @@ class Device(gdspy.Cell, _GeometryHelper):
     def absorb(self, reference):
         """Flattens and absorbs polygons from an underlying DeviceReference
         into the Device, destroying the reference in the process but keeping
-        the polygon geometry.
+        the polygon geometry. Paths remain paths, with the reference
+        transformations applied to copies of the original paths.
 
         Parameters
         ----------
@@ -1741,11 +1742,13 @@ class Device(gdspy.Cell, _GeometryHelper):
                 the reference it was asked to absorb does not
                 exist in this Device. """
             )
-        ref_polygons = reference.get_polygons(by_spec=True)
-        for layer, polys in ref_polygons.items():
-            [self.add_polygon(points=p, layer=layer) for p in polys]
+        # get_polygons() also converts paths to polygons. Retrieve the
+        # polygon sets and transformed paths separately to avoid duplicating
+        # path geometry or adding the child's untransformed path objects.
+        for polygon in reference.get_polygonsets():
+            self.add_polygon(polygon)
         self.add(reference.parent.labels)
-        self.add(reference.parent.paths)
+        self.add(reference.get_paths())
         self.remove(reference)
         return self
 
