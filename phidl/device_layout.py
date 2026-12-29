@@ -1777,6 +1777,11 @@ class Device(gdspy.Cell, _GeometryHelper):
                 else:
                     new_depth = depth - 1
                 ref_ports = r.parent.get_ports(depth=new_depth)
+                # GDS magnifies the referenced cell, not its array spacing.
+                magnification = 1 if r.magnification is None else r.magnification
+                for rp in ref_ports:
+                    rp.midpoint = rp.midpoint * magnification
+                    rp.width *= magnification
                 if isinstance(r, CellArray):
                     ref_ports_array = []
                     xs = r.spacing[0]
@@ -2136,10 +2141,11 @@ class DeviceReference(gdspy.CellReference, _GeometryHelper):
     def ports(self):
         """This property allows you to access myref.ports, and receive a copy
         of the ports dict which is correctly rotated and translated."""
+        magnification = 1 if self.magnification is None else self.magnification
         for name, port in self.parent.ports.items():
             port = self.parent.ports[name]
             new_midpoint, new_orientation = _transform_port(
-                port.midpoint,
+                port.midpoint * magnification,
                 port.orientation,
                 self.origin,
                 self.rotation,
@@ -2148,6 +2154,7 @@ class DeviceReference(gdspy.CellReference, _GeometryHelper):
             if name not in self._local_ports:
                 self._local_ports[name] = port._copy(new_uid=True)
             self._local_ports[name].midpoint = new_midpoint
+            self._local_ports[name].width = port.width * magnification
             self._local_ports[name].orientation = mod(new_orientation, 360)
             self._local_ports[name].parent = self
         # Remove any ports that no longer exist in the reference's parent
