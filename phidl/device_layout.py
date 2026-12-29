@@ -1831,7 +1831,7 @@ class Device(gdspy.Cell, _GeometryHelper):
 
     def remove(self, items):
         """Removes items from a Device, which can include Ports, PolygonSets,
-        CellReferences, and Labels.
+        CellReferences, CellArrays, and Labels.
 
         Parameters
         ----------
@@ -1856,7 +1856,7 @@ class Device(gdspy.Cell, _GeometryHelper):
                 try:
                     if isinstance(item, gdspy.PolygonSet):
                         self.polygons.remove(item)
-                    if isinstance(item, gdspy.CellReference):
+                    if isinstance(item, (gdspy.CellReference, gdspy.CellArray)):
                         self.references.remove(item)
                     if isinstance(item, gdspy.Label):
                         self.labels.remove(item)
