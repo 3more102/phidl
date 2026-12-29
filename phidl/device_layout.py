@@ -3001,7 +3001,11 @@ class Path(_GeometryHelper):
         interpx = np.interp(distance, s, x, left=np.nan, right=np.nan)
         interpy = np.interp(distance, s, y, left=np.nan, right=np.nan)
         interpn = np.interp(distance, s, range(len(x)), left=np.nan, right=np.nan)
-        angle = np.rad2deg(theta[np.floor(interpn).astype(int)])
+        # Use a NaN sentinel for distances that np.interp could not resolve.
+        # Casting NaN directly to an integer creates an invalid array index.
+        theta = np.append(theta, np.nan)
+        indices = np.where(np.isnan(interpn), len(theta) - 1, np.floor(interpn))
+        angle = np.rad2deg(theta[indices.astype(int)])
 
         return np.vstack([interpx, interpy]).T, angle
 
