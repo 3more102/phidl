@@ -1560,7 +1560,7 @@ class Device(gdspy.Cell, _GeometryHelper):
         return filename
 
     def remap_layers(self, layermap={}, include_labels=True):
-        """Moves all polygons in the Device from one layer to another
+        """Moves polygons and path tracks in the Device from one layer to another
         according to the layermap argument.
 
         Parameters
@@ -1583,6 +1583,17 @@ class Device(gdspy.Cell, _GeometryHelper):
                         new_layer = layermap[original_layer]
                         p.layers[n] = new_layer[0]
                         p.datatypes[n] = new_layer[1]
+            for path in D.paths:
+                changed = False
+                for n, spec in enumerate(zip(path.layers, path.datatypes)):
+                    new_layer = layermap.get(spec, spec)
+                    if new_layer != spec:
+                        path.layers[n], path.datatypes[n] = new_layer
+                        changed = True
+                if changed:
+                    # gdspy paths cache polygon geometry grouped by layer and
+                    # datatype; invalidate it after changing track metadata.
+                    path._polygon_dict = None
             if include_labels:
                 for l in D.labels:
                     original_layer = (l.layer, l.texttype)
