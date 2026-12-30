@@ -1700,6 +1700,7 @@ class Device(gdspy.Cell, _GeometryHelper):
         """Flattens the heirarchy of the Device such that there are no longer
         any references to other Devices.  All polygons and labels from
         underlying references are copied and placed in the top-level Device.
+        Existing element aliases are removed because their elements are replaced.
         If single_layer is specified, all polygons are moved to that layer.
 
         Parameters
@@ -1723,6 +1724,7 @@ class Device(gdspy.Cell, _GeometryHelper):
         self.references = []
         self.polygons = []
         [self.add_polygon(poly) for poly in temp_polygons]
+        self.aliases.clear()
         return self
 
     def absorb(self, reference):
