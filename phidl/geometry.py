@@ -4489,7 +4489,9 @@ def polygon_ports(xpts=[-1, -1, 0, 0], ypts=[0, 1, 1, 0], layer=0):
     P : Device
         A Device containing a polygon with ports on all edges.
     """
-    # returns a polygon with ports on all edges
+    # Work with local copies when closing the vertex sequence.
+    xpts = list(xpts)
+    ypts = list(ypts)
     P = Device("polygon")
     P.add_polygon([xpts, ypts], layer=layer)
     n = len(xpts)
