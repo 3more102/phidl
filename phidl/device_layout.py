@@ -855,7 +855,8 @@ class Port:
         points : array-like[2] of int or float
             Endpoints to assign to the Port.
         """
-        p1, p2 = np.array(points[0]), np.array(points[1])
+        p1 = np.asarray(points[0], dtype=np.float64)
+        p2 = np.asarray(points[1], dtype=np.float64)
         self.midpoint = (p1 + p2) / 2
         dx, dy = p2 - p1
         self.orientation = np.arctan2(dx, -dy) * 180 / pi
