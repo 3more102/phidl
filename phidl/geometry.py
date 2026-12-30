@@ -3997,6 +3997,9 @@ def gridsweep(
     elif isinstance(param_y, int):
         param_y = {(None, "y"): [None] * param_y}
 
+    if param_x.keys() & param_y.keys():
+        raise ValueError("gridsweep() cannot sweep the same parameter on both axes")
+
     param_variations = OrderedDict()
     param_variations.update(param_y)
     param_variations.update(param_x)
