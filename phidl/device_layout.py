@@ -2753,7 +2753,7 @@ class Path(_GeometryHelper):
 
         # Connect beginning of new points with old points
         points = _rotate_points(points, angle=self.end_angle - start_angle)
-        points += self.points[-1, :] - points[0, :]
+        points = points + (self.points[-1, :] - points[0, :])
 
         # Update end angle
         self.end_angle = mod(end_angle + self.end_angle - start_angle, 360)
