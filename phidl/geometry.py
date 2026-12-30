@@ -2167,7 +2167,7 @@ def flatten(D, single_layer=None):
     single_layer : None, int, tuple of int, or set of int
         If not None, all polygons are moved to the specified
     """
-    return copy(D).flatten()
+    return copy(D).flatten(single_layer=single_layer)
 
 
 def import_gds(filename, cellname=None, flatten=False):
