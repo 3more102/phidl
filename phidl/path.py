@@ -133,10 +133,12 @@ def euler(radius=3, angle=90, p=1.0, use_eff=False, num_pts=720):
     num_pts = abs(int(num_pts * angle / 360))
     num_pts_euler = int(np.round(sp / (s0 / 2) * num_pts))
     num_pts_arc = num_pts - num_pts_euler
-    # Ensure a minimum of 2 points for each euler/arc section
-    if num_pts <= 2:
-        num_pts_euler = 0
-        num_pts_arc = 2
+    # Every nonzero section needs both endpoints, even at coarse resolution.
+    num_pts_euler = max(2, num_pts_euler)
+    if p < 1:
+        num_pts_arc = max(2, num_pts_arc)
+    else:
+        num_pts_arc = 0
 
     if num_pts_euler > 0:
         xbend1, ybend1 = _fresnel(R0, sp, num_pts_euler)
