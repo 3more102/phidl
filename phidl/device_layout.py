@@ -2694,7 +2694,7 @@ class Path(_GeometryHelper):
                 self.start_angle = path.start_angle
                 self.end_angle = path.end_angle
                 self.info = {}
-            elif np.asarray(path, dtype=object).size > 1:
+            elif isinstance(path, (list, tuple)) and len(path) > 0:
                 self.append(path)
             else:
                 raise ValueError(
