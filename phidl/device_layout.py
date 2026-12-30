@@ -1550,13 +1550,14 @@ class Device(gdspy.Cell, _GeometryHelper):
                 c.name = new_name
             self.name = cellname
 
-        # Write the gds
-        lib = gdspy.GdsLibrary(unit=unit, precision=precision)
-        lib.write_gds(filename, cells=all_cells)
-        # Return cells to their original names if they were auto-renamed
-        if auto_rename:
-            for n, c in enumerate(all_cells_sorted):
-                c.name = all_cells_original_names[n]
+        # Write the gds, restoring the live layout even if export fails.
+        try:
+            lib = gdspy.GdsLibrary(unit=unit, precision=precision)
+            lib.write_gds(filename, cells=all_cells)
+        finally:
+            if auto_rename:
+                for n, c in enumerate(all_cells_sorted):
+                    c.name = all_cells_original_names[n]
         return filename
 
     def remap_layers(self, layermap={}, include_labels=True):
