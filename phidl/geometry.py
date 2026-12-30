@@ -2051,10 +2051,10 @@ def extract(D, layers=[0, 1]):
         A Device containing the extracted polygons.
     """
     D_extracted = Device("extract")
-    if not isinstance(layers, (list, tuple)):
+    if not isinstance(layers, (list, tuple, set)):
         raise ValueError(
             "[PHIDL] pg.extract() Argument `layers` needs to be "
-            "passed a list or tuple"
+            "passed a list, tuple or set"
         )
     poly_dict = D.get_polygons(by_spec=True)
     parsed_layer_list = [_parse_layer(layer) for layer in layers]
