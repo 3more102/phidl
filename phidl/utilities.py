@@ -131,16 +131,18 @@ def load_lyp(filename):
         lys.add_layer(**phidl_LayerArgs)
         return lys
 
-    for entry in lyp_list:
-        try:
-            group_members = entry["group-members"]
-        except KeyError:  # it is a real layer
+    def visit_entry(entry):
+        if "group-members" not in entry:
             add_entry(entry, lys)
-        else:  # it is a group of other entries
-            if not isinstance(group_members, list):
-                group_members = [group_members]
-            for member in group_members:
-                add_entry(member, lys)
+            return
+        group_members = entry["group-members"]
+        if not isinstance(group_members, list):
+            group_members = [group_members]
+        for member in group_members:
+            visit_entry(member)
+
+    for entry in lyp_list:
+        visit_entry(entry)
     return lys
 
 
