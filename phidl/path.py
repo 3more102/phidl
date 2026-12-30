@@ -344,6 +344,16 @@ def smooth(
     if isinstance(points, Path):
         points = points.points
 
+    # Consecutive copies of a waypoint contain no new geometric information.
+    # Remove them before normalizing segment vectors or calculating angles.
+    points = np.asarray(points, dtype=np.float64)
+    if points.ndim != 2 or points.shape[1] != 2:
+        raise ValueError("[PHIDL] smooth() requires an N-by-2 array of points.")
+    if len(points) > 0:
+        points = points[np.concatenate(([True], np.any(points[1:] != points[:-1], axis=1)))]
+    if len(points) < 2:
+        raise ValueError("[PHIDL] smooth() requires at least two distinct consecutive points.")
+
     points, normals, ds, theta, dtheta = _compute_segments(points)
     colinear_elements = np.concatenate([[False], np.abs(dtheta) < 1e-6, [False]])
     if np.any(colinear_elements):
