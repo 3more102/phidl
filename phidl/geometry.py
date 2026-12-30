@@ -4175,7 +4175,9 @@ def packer(
     rect_dict = {}
     for n, D in enumerate(D_list):
         w, h = (D.size + spacing) / precision
-        w, h = int(w), int(h)
+        # Round footprints outward so discretization cannot reduce the
+        # requested separation or let an oversized rectangle fit the bin.
+        w, h = int(np.ceil(w)), int(np.ceil(h))
         if (w > max_size[0]) or (h > max_size[1]):
             raise ValueError(
                 "[PHIDL] packer() failed because one of "

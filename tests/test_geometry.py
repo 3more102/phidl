@@ -339,7 +339,13 @@ def test_packer():
     # of `max_size` as is necessary
     D = D_packed_list[0]
     h = D.hash_geometry(precision=1e-4)
-    assert h == "d90e43693a5840bdc21eae85f56fdaa57fdb88b2"
+    # Conservative footprint rounding changes the deterministic placement.
+    assert h == "fb672a4c321ff2e175951cef6a66c3de97c9248e"
+    # In addition to the geometry snapshot, verify the documented gap.
+    for i, a in enumerate(D.references):
+        for b in D.references[i + 1:]:
+            gap = np.maximum(a.bbox[0] - b.bbox[1], b.bbox[0] - a.bbox[1])
+            assert np.max(gap) >= 1.25 - 1e-10
 
 
 def test_grid():
