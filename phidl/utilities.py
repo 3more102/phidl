@@ -1,4 +1,5 @@
 import operator
+from xml.sax.saxutils import escape
 
 from phidl.quickplotter import _get_layerprop
 
@@ -13,7 +14,7 @@ def write_lyp(filename, layerset):
         filename = filename + ".lyp"
 
     # Opening file for writing
-    with open("%s" % filename, "w+") as f:
+    with open("%s" % filename, "w+", encoding="utf-8") as f:
         # Writing header string
         f.write('<?xml version="1.0" encoding="utf-8"?>\n')
 
@@ -80,7 +81,7 @@ def write_lyp(filename, layerset):
             # Writing line to specify animation
             f.write("  <animation>0</animation>\n")
             # Writing line to specify layer name
-            f.write("  <name>%s</name>\n" % name)
+            f.write("  <name>%s</name>\n" % escape(name))
             # Writing line to specify source
             f.write(f"  <source>{str(gds_layer)}/{str(gds_datatype)}@1</source>\n")
             # Writing properties closer for specific layer
