@@ -361,3 +361,33 @@ def test_grid():
     )
     h = D.hash_geometry(precision=1e-4)
     assert h == "9228ee40016e508f5589effd50056df633357de2"
+
+
+@pytest.mark.parametrize("rotation", [0, 29, 90])
+@pytest.mark.parametrize("reflection", [False, True])
+@pytest.mark.parametrize("magnification", [None, 1.5])
+def test_copy_preserves_cell_array(rotation, reflection, magnification):
+    child = pg.rectangle(size=(2, 3), layer=(4, 5))
+    device = Device()
+    array = device.add_array(child, columns=3, rows=2, spacing=(9, 7), alias="array")
+    array.origin = (11, -2)
+    array.rotation = rotation
+    array.x_reflection = reflection
+    array.magnification = magnification
+    ordinary = device.add_ref(child, alias="ordinary")
+    ordinary.move((100, 100))
+
+    clone = pg.copy(device)
+    copied = clone["array"]
+    assert isinstance(copied, type(array))
+    assert copied is not array
+    assert copied.owner is clone and copied.parent is child
+    assert copied.columns == 3 and copied.rows == 2
+    np.testing.assert_equal(copied.spacing, array.spacing)
+    assert copied.rotation == rotation and copied.x_reflection == reflection
+    assert copied.magnification == magnification
+    assert clone["ordinary"].parent is child
+    np.testing.assert_allclose(clone.get_bounding_box(), device.get_bounding_box())
+    assert clone.hash_geometry() == device.hash_geometry()
+    copied.move((4, 5))
+    np.testing.assert_equal(array.origin, (11, -2))

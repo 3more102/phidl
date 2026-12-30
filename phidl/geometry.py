@@ -2080,13 +2080,22 @@ def copy(D):
     D_copy = Device(name=D.name)
     D_copy.info = python_copy.deepcopy(D.info)
     for ref in D.references:
-        new_ref = DeviceReference(
+        kwargs = dict(
             device=ref.parent,
             origin=ref.origin,
             rotation=ref.rotation,
             magnification=ref.magnification,
             x_reflection=ref.x_reflection,
         )
+        if isinstance(ref, CellArray):
+            new_ref = CellArray(
+                columns=ref.columns,
+                rows=ref.rows,
+                spacing=ref.spacing,
+                **kwargs,
+            )
+        else:
+            new_ref = DeviceReference(**kwargs)
         new_ref.owner = D_copy
         D_copy.add(new_ref)
         for alias_name, alias_ref in D.aliases.items():
