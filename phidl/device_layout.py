@@ -1468,6 +1468,8 @@ class Device(gdspy.Cell, _GeometryHelper):
         """
         if layer is None:
             return None
+        if not isinstance(text, str):
+            text = str(text)
         if len(text) >= 1023:
             warnings.warn(
                 "[PHIDL] add_label(): Label text exceeds 1023 characters, "
@@ -1475,8 +1477,6 @@ class Device(gdspy.Cell, _GeometryHelper):
             )
         gds_layer, gds_datatype = _parse_layer(layer)
 
-        if not isinstance(text, str):
-            text = str(text)
         l = Label(
             text=text,
             position=position,
