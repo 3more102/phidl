@@ -3125,13 +3125,16 @@ class Path(_GeometryHelper):
         s = np.cumsum(ds)
         theta = np.arctan2(dy, dx)
 
+        if len(s) <= 1:
+            return s, np.zeros_like(s)
+
         # Fix discontinuities arising from np.arctan2
         dtheta = np.diff(theta)
         dtheta[np.where(dtheta > np.pi)] += -2 * np.pi
         dtheta[np.where(dtheta < -np.pi)] += 2 * np.pi
         theta = np.concatenate([[0], np.cumsum(dtheta)]) + theta[0]
 
-        K = np.gradient(theta, s, edge_order=2)
+        K = np.gradient(theta, s, edge_order=min(2, len(s) - 1))
         return s, K
 
     def hash_geometry(self, precision=1e-4):

@@ -194,3 +194,25 @@ def test_path_append3():
     P = Path([[P1, P2], [P2, P1, P2]])
     h = P.hash_geometry(precision=1e-4)
     assert h == "85646fba990cd2e72334df5d1e31678f090f6ce2"
+
+
+def test_path_curvature_short_paths():
+    # A path with no segment has no sampled curvature; a straight segment
+    # has zero curvature. Two segments admit a first-order gradient.
+    s, k = Path().curvature()
+    np.testing.assert_array_equal(s, [])
+    np.testing.assert_array_equal(k, [])
+    for angle in (0, 45, 120, 270):
+        P = pp.straight(length=10, num_pts=2).rotate(angle)
+        s, k = P.curvature()
+        np.testing.assert_allclose(s, [10])
+        np.testing.assert_array_equal(k, [0])
+        P = pp.straight(length=10, num_pts=3).rotate(angle)
+        s, k = P.curvature()
+        np.testing.assert_allclose(s, [5, 10])
+        np.testing.assert_allclose(k, [0, 0], atol=1e-12)
+    for sign in (-1, 1):
+        P = Path([(0, 0), (2, 0), (2, sign * 3)])
+        s, k = P.curvature()
+        np.testing.assert_allclose(s, [2, 5])
+        np.testing.assert_allclose(k, [sign * np.pi / 6] * 2)
