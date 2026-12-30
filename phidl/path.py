@@ -22,7 +22,9 @@ def arc(radius=10, angle=90, num_pts=720):
     Path
         A Path object with the specified arc
     """
-    num_pts = abs(int(num_pts * angle / 360))
+    if angle == 0:
+        return Path()
+    num_pts = max(2, abs(int(num_pts * angle / 360)))
     t = np.linspace(-90 * np.pi / 180, (angle - 90) * np.pi / 180, num_pts)
     x = radius * np.cos(t)
     y = radius * (np.sin(t) + 1)
