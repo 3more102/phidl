@@ -707,9 +707,10 @@ def outline(
     for e in elements:
         if isinstance(e, Device):
             D.add_ref(e)
-            port_list += list(e.ports.values())
         else:
             D.add(e)
+        if isinstance(e, (Device, DeviceReference)):
+            port_list += list(e.ports.values())
     gds_layer, gds_datatype = _parse_layer(layer)
 
     D_bloated = offset(
@@ -1740,7 +1741,7 @@ def kl_outline(
         elements = [elements]
     port_list = []
     for e in elements:
-        if isinstance(e, Device):
+        if isinstance(e, (Device, DeviceReference)):
             port_list += list(e.ports.values())
 
     Trim = Device()
