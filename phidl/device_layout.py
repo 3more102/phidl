@@ -2210,7 +2210,7 @@ class DeviceReference(gdspy.CellReference, _GeometryHelper):
             return self
         if isinstance(center, Port):
             center = center.midpoint
-        self.rotation += angle
+        self.rotation = (0 if self.rotation is None else self.rotation) + angle
         self.origin = _rotate_points(self.origin, angle, center)
 
         if self.owner is not None:
@@ -2241,7 +2241,7 @@ class DeviceReference(gdspy.CellReference, _GeometryHelper):
         # Rotate so reflection axis aligns with x-axis
         angle = np.arctan2((p2[1] - p1[1]), (p2[0] - p1[0])) * 180 / pi
         self.origin = _rotate_points(self.origin, angle=-angle, center=[0, 0])
-        self.rotation -= angle
+        self.rotation = (0 if self.rotation is None else self.rotation) - angle
 
         # Reflect across x-axis
         self.x_reflection = not self.x_reflection
@@ -2389,7 +2389,7 @@ class CellArray(gdspy.CellArray, _GeometryHelper):
             return self
         if isinstance(center, Port):
             center = center.midpoint
-        self.rotation += angle
+        self.rotation = (0 if self.rotation is None else self.rotation) + angle
         self.origin = _rotate_points(self.origin, angle, center)
         if self.owner is not None:
             self.owner._bb_valid = False
@@ -2418,7 +2418,7 @@ class CellArray(gdspy.CellArray, _GeometryHelper):
         # Rotate so reflection axis aligns with x-axis
         angle = np.arctan2((p2[1] - p1[1]), (p2[0] - p1[0])) * 180 / pi
         self.origin = _rotate_points(self.origin, angle=-angle, center=[0, 0])
-        self.rotation -= angle
+        self.rotation = (0 if self.rotation is None else self.rotation) - angle
 
         # Reflect across x-axis
         self.x_reflection = not self.x_reflection
