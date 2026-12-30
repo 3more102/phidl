@@ -2098,11 +2098,7 @@ def copy(D):
     for poly in D.polygons:
         D_copy.add_polygon(poly)
     for label in D.labels:
-        D_copy.add_label(
-            text=label.text,
-            position=label.position,
-            layer=(label.layer, label.texttype),
-        )
+        D_copy.add(python_copy.deepcopy(label))
     return D_copy
 
 
