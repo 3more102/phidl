@@ -3280,9 +3280,10 @@ class CrossSection:
         """
         X = CrossSection()
         X.info = self.info.copy()
-        X.sections = list(self.sections)
+        X.sections = [section.copy() for section in self.sections]
+        copies = {id(old): new for old, new in zip(self.sections, X.sections)}
         X.ports = set(self.ports)
-        X.aliases = dict(self.aliases)
+        X.aliases = {name: copies[id(section)] for name, section in self.aliases.items()}
         return X
 
     def __getitem__(self, key):

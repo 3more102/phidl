@@ -194,3 +194,19 @@ def test_path_append3():
     P = Path([[P1, P2], [P2, P1, P2]])
     h = P.hash_geometry(precision=1e-4)
     assert h == "85646fba990cd2e72334df5d1e31678f090f6ce2"
+
+
+def test_cross_section_copy_separates_section_records():
+    X = CrossSection()
+    X.add(width=1, layer=1, name="core", ports=("in", "out"))
+    X.add(width=2, offset=3, layer=2)
+    Y = X.copy()
+    assert Y["core"] is Y.sections[0]
+    Y["core"]["width"] = 4
+    Y.sections[1]["offset"] = 8
+    assert X["core"]["width"] == 1
+    assert X.sections[1]["offset"] == 3
+    assert Y["core"]["width"] == 4
+    assert Y.sections[1]["offset"] == 8
+    assert X.extrude(pp.straight(length=10)).ports["in"].width == 1
+    assert Y.extrude(pp.straight(length=10)).ports["in"].width == 4
