@@ -3220,12 +3220,16 @@ class CrossSection:
             raise ValueError("[PHIDL] CrossSection.add(): widths must be >0")
         if len(ports) != 2:
             raise ValueError("[PHIDL] CrossSection.add(): must receive 2 port names")
+        new_ports = set()
         for p in ports:
-            if p in self.ports:
+            if p is None:
+                continue
+            if p in self.ports or p in new_ports:
                 raise ValueError(
                     '[PHIDL] CrossSection.add(): a port named "%s" already '
                     "exists in this CrossSection, please rename port" % p
                 )
+            new_ports.add(p)
         if name in self.aliases:
             raise ValueError(
                 '[PHIDL] CrossSection.add(): an element named "%s" already '
@@ -3242,7 +3246,7 @@ class CrossSection:
         if name is not None:
             self.aliases[name] = new_segment
         self.sections.append(new_segment)
-        [self.ports.add(p) for p in ports if p is not None]
+        self.ports.update(new_ports)
 
         return self
 
