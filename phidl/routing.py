@@ -623,6 +623,11 @@ def path_xy(port1, port2, directions="xxyx"):
     num_x = sum(xy == "x" for xy in directions)
     num_y = sum(xy == "y" for xy in directions)
     distance = np.asarray(p2) - p1
+    if (num_x == 0 and distance[0] != 0) or (num_y == 0 and distance[1] != 0):
+        raise ValueError(
+            "[PHIDL] path_xy() directions must include each axis "
+            "on which the endpoints differ"
+        )
 
     points = [p1]
     for xy in directions:
