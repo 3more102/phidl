@@ -829,8 +829,17 @@ def xor_diff(A, B, precision=1e-4):
     """
 
     D = Device("xor_diff")
-    A_polys = A.get_polygons(by_spec=True)
-    B_polys = B.get_polygons(by_spec=True)
+    def polygons_by_layer(operand):
+        if not isinstance(operand, list):
+            operand = [operand]
+        polygons = {}
+        for device in operand:
+            for layer, layer_polygons in device.get_polygons(by_spec=True).items():
+                polygons.setdefault(layer, []).extend(layer_polygons)
+        return polygons
+
+    A_polys = polygons_by_layer(A)
+    B_polys = polygons_by_layer(B)
     A_layers = A_polys.keys()
     B_layers = B_polys.keys()
     all_layers = set()
