@@ -2663,7 +2663,8 @@ def compass_multi(size=(4, 2), ports={"N": 3, "S": 4}, layer=0):
     size : array_like
         Dimensions of the rectangular contact pad.
     ports : dict
-        Number of ports on each edge of the rectangle.
+        Number of ports on each edge of the rectangle; zero or an omitted
+        edge creates no ports on that edge.
     layer : int, array-like[2], or set
         Specific layer(s) to put polygon geometry on.
 
@@ -2679,7 +2680,7 @@ def compass_multi(size=(4, 2), ports={"N": 3, "S": 4}, layer=0):
     dx = size[0] / 2
     dy = size[1] / 2
 
-    if "N" in ports:
+    if ports.get("N", 0) != 0:
         num_ports = ports["N"]
         m = dx - dx / num_ports
         p_list = np.linspace(-m, m, num_ports)
@@ -2692,7 +2693,7 @@ def compass_multi(size=(4, 2), ports={"N": 3, "S": 4}, layer=0):
             )
             for n, p in enumerate(p_list)
         ]
-    if "S" in ports:
+    if ports.get("S", 0) != 0:
         num_ports = ports["S"]
         m = dx - dx / num_ports
         p_list = np.linspace(-m, m, num_ports)
@@ -2705,7 +2706,7 @@ def compass_multi(size=(4, 2), ports={"N": 3, "S": 4}, layer=0):
             )
             for n, p in enumerate(p_list)
         ]
-    if "E" in ports:
+    if ports.get("E", 0) != 0:
         num_ports = ports["E"]
         m = dy - dy / num_ports
         p_list = np.linspace(-m, m, num_ports)
@@ -2718,7 +2719,7 @@ def compass_multi(size=(4, 2), ports={"N": 3, "S": 4}, layer=0):
             )
             for n, p in enumerate(p_list)
         ]
-    if "W" in ports:
+    if ports.get("W", 0) != 0:
         num_ports = ports["W"]
         m = dy - dy / num_ports
         p_list = np.linspace(-m, m, num_ports)
