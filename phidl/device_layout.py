@@ -1874,7 +1874,7 @@ class Device(gdspy.Cell, _GeometryHelper):
         return self
 
     def rotate(self, angle=45, center=(0, 0)):
-        """Rotates all Polygons in the Device around the specified
+        """Rotates all geometry in the Device around the specified
         center point.
 
         Parameters
@@ -1888,6 +1888,8 @@ class Device(gdspy.Cell, _GeometryHelper):
             return self
         for e in self.polygons:
             e.rotate(angle=angle, center=center)
+        for path in self.paths:
+            path.rotate(angle * pi / 180, center)
         for e in self.references:
             e.rotate(angle, center)
         for e in self.labels:
@@ -1917,6 +1919,8 @@ class Device(gdspy.Cell, _GeometryHelper):
         # Move geometries
         for e in self.polygons:
             e.translate(dx, dy)
+        for path in self.paths:
+            path.translate(dx, dy)
         for e in self.references:
             e.move((dx, dy))
         for e in self.labels:
@@ -1941,6 +1945,15 @@ class Device(gdspy.Cell, _GeometryHelper):
         """
         for e in self.polygons + self.references + self.labels:
             e.mirror(p1, p2)
+        if self.paths:
+            phi = np.arctan2(p2[1] - p1[1], p2[0] - p1[0])
+            translation = _reflect_points(np.zeros(2), p1, p2)
+            for path in self.paths:
+                # gdspy FlexPath reflection transforms the centerline, but
+                # unlike RobustPath it does not reflect individual track offsets.
+                if isinstance(path, gdspy.FlexPath):
+                    path.offsets = -path.offsets
+                path.transform(translation, 2 * phi, None, True)
         for p in self.ports.values():
             p.midpoint = _reflect_points(p.midpoint, p1, p2)
             phi = np.arctan2(p2[1] - p1[1], p2[0] - p1[0]) * 180 / pi
