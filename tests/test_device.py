@@ -2,6 +2,7 @@ import os
 import tempfile
 
 import numpy as np
+import pytest
 
 import phidl.geometry as pg
 from phidl import Device, Group
@@ -343,3 +344,22 @@ def test_preserve_properties():
     d2 = pg.import_gds(fname)
     assert d2.polygons[0].properties == d.polygons[0].properties
     assert d2.references[0].properties == r.properties
+
+
+@pytest.mark.parametrize("mode", ["empty", "labels", "ports", "reference", "array", "removed"])
+def test_hash_geometry_empty_polygon_set(mode):
+    import hashlib
+
+    d = Device()
+    if mode == "labels":
+        d.add_label("annotation only", layer=(11, 12))
+    elif mode == "ports":
+        d.add_port("p")
+    elif mode == "reference":
+        d.add_ref(Device())
+    elif mode == "array":
+        d.add_array(Device(), columns=2, rows=3)
+    elif mode == "removed":
+        polygon = d.add_polygon([(0, 0), (1, 0), (1, 1)])
+        d.remove(polygon)
+    assert d.hash_geometry() == hashlib.sha1(b"").hexdigest()

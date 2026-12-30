@@ -2002,6 +2002,8 @@ class Device(gdspy.Cell, _GeometryHelper):
             )
         """
         polygons_by_spec = self.get_polygons(by_spec=True)
+        if not polygons_by_spec:
+            return hashlib.sha1().hexdigest()
         layers = np.array(list(polygons_by_spec.keys()))
         sorted_layers = layers[np.lexsort((layers[:, 0], layers[:, 1]))]
 
