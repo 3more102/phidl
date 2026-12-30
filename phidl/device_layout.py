@@ -2123,6 +2123,16 @@ class DeviceReference(gdspy.CellReference, _GeometryHelper):
             x_reflection=alias_device.x_reflection,
         )
 
+        if self.magnification is not None:
+            new_reference.origin = (np.asarray(new_reference.origin)
+                                    * self.magnification)
+            inner_magnification = new_reference.magnification
+            if inner_magnification is None:
+                inner_magnification = 1
+            new_reference.magnification = inner_magnification * self.magnification
+        if self.x_reflection or self.rotation is not None:
+            if new_reference.rotation is None:
+                new_reference.rotation = 0
         if self.x_reflection:
             new_reference.mirror((1, 0))
         if self.rotation is not None:
